@@ -1,5 +1,6 @@
 import cv2
 import mediapipe as mp
+from repetition_counter import RepetitionCounter
 
 from exercise_controls import get_next_exercise
 from posture_engine import ExerciseAnalyzer
@@ -26,6 +27,7 @@ exercise = "squat"
 # Initialize analysis coordinator
 analyzer = ExerciseAnalyzer(stability_window=30)
 
+rep_counter = RepetitionCounter()
 
 try:
 
