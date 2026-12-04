@@ -29,6 +29,11 @@ analyzer = ExerciseAnalyzer(stability_window=30)
 
 rep_counter = RepetitionCounter()
 
+pushup_counter = RepetitionCounter(
+    standing_angle=160,
+    bottom_angle=90
+)
+
 try:
 
     if not cap.isOpened():
@@ -77,6 +82,12 @@ try:
                     "knee_angle_degrees"
                 )
                 rep_counter.update(knee_angle)
+
+            if exercise == "push_up":
+                elbow_angle = result["measurements"].get(
+                    "elbow_angle_degrees"
+                )
+                pushup_counter.update(elbow_angle)
 
             if exercise in ["plank", "wall_sit"]:
 
@@ -236,6 +247,17 @@ try:
                 2
             )
 
+        if exercise == "push_up":
+            cv2.putText(
+                frame,
+                f"Push-up Reps: {pushup_counter.reps}",
+                (10, 65),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.8,
+                (0, 255, 255),
+                2
+            )
+
 
         # Display selected exercise
         cv2.putText(
@@ -266,6 +288,7 @@ try:
             analyzer.reset()
 
             rep_counter.reset()
+            pushup_counter.reset()
 
             print("Selected exercise:", exercise)
 
