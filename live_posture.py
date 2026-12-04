@@ -54,16 +54,15 @@ try:
         # Detect pose
         results = pose.process(rgb)
 
+        
         if results.pose_landmarks:
 
-            # Draw detected skeleton
             mp_draw.draw_landmarks(
                 frame,
                 results.pose_landmarks,
                 mp_pose.POSE_CONNECTIONS
             )
 
-            # Run unified analysis pipeline
             result = analyzer.analyze_frame(
                 results.pose_landmarks.landmark,
                 exercise,
@@ -71,119 +70,87 @@ try:
                 height
             )
 
-            # Generate feedback from analysis result
             feedback = generate_feedback(result)
 
-        # Display static hold progress
-        if exercise in ["plank", "wall_sit"]:
+            if exercise == "squat":
+                knee_angle = result["measurements"].get(
+                    "knee_angle_degrees"
+                )
+                rep_counter.update(knee_angle)
 
-            measurements = result.get("measurements", {})
+            if exercise in ["plank", "wall_sit"]:
 
-            duration = measurements.get(
-                "hold_duration_seconds", 0
-            )
+                measurements = result.get("measurements", {})
 
-            target = measurements.get(
-                "hold_target_seconds", 30
-            )
+                duration = measurements.get("hold_duration_seconds", 0)
+                target = measurements.get("hold_target_seconds", 30)
+                completed = measurements.get("hold_completed", False)
+                hold_status = measurements.get("hold_status", "INVALID")
 
-            completed = measurements.get(
-                "hold_completed", False
-            )
+                progress = min(duration / target, 1.0) if target > 0 else 0
 
-            hold_status = measurements.get(
-                "hold_status", "INVALID"
-            )
+                status_colors = {
+                    "VALID": (0, 255, 0),
+                    "TEMPORARY LOSS": (0, 255, 255),
+                    "INVALID": (0, 0, 255)
+                }
 
-            status_colors = {
-                "VALID": (0, 255, 0),
-                "TEMPORARY LOSS": (0, 255, 255),
-                "INVALID": (0, 0, 255)
-            }
+                cv2.putText(
+                    frame,
+                    f"Hold: {duration:.1f} / {target} sec",
+                    (10, height - 85),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.65,
+                    (255, 255, 255),
+                    2
+                )
 
-            status_color = status_colors.get(
-                hold_status,
-                (0, 0, 255)
-            )
+                cv2.putText(
+                    frame,
+                    f"Posture: {hold_status}",
+                    (280, height - 85),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.65,
+                    status_colors.get(hold_status, (0, 0, 255)),
+                    2
+                )
 
-            progress = min(
-                duration / target,
-                1.0
-            ) if target > 0 else 0
+                cv2.rectangle(
+                    frame,
+                    (10, height - 65),
+                    (260, height - 50),
+                    (100, 100, 100),
+                    -1
+                )
 
-            progress_percent = int(progress * 100)
+                cv2.rectangle(
+                    frame,
+                    (10, height - 65),
+                    (10 + int(250 * progress), height - 50),
+                    (0, 255, 0),
+                    -1
+                )
 
-            # Progress information
-            cv2.putText(
-                frame,
-                f"Hold: {duration:.1f} / {target} sec",
-                (10, height - 85),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.65,
-                (255, 255, 255),
-                2
-            )
+                status = (
+                    "TARGET COMPLETED" if completed
+                    else "HOLDING" if hold_status == "VALID"
+                    else "DETECTION LOST" if hold_status == "TEMPORARY LOSS"
+                    else "ADJUST POSTURE"
+                )
 
-            cv2.putText(
-                frame,
-                f"Posture: {hold_status}",
-                (280, height - 85),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.65,
-                status_color,
-                2
-            )
+                cv2.putText(
+                    frame,
+                    f"{status} - {int(progress * 100)}%",
+                    (10, height - 30),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.6,
+                    (0, 255, 0),
+                    2
+                )
 
-            # Progress bar background
-            bar_x = 10
-            bar_y = height - 65
-            bar_width = 250
-            bar_height = 15
-
-            cv2.rectangle(
-                frame,
-                (bar_x, bar_y),
-                (bar_x + bar_width, bar_y + bar_height),
-                (100, 100, 100),
-                -1
-            )
-
-            # Filled progress bar
-            cv2.rectangle(
-                frame,
-                (bar_x, bar_y),
-                (
-                    bar_x + int(bar_width * progress),
-                    bar_y + bar_height
-                ),
-                (0, 255, 0),
-                -1
-            )
-
-            if completed:
-                status = "TARGET COMPLETED"
-            elif hold_status == "VALID":
-                status = "HOLDING"
-            elif hold_status == "TEMPORARY LOSS":
-                status = "DETECTION LOST"
-            else:
-                status = "ADJUST POSTURE"
-
-            cv2.putText(
-                frame,
-                f"{status} - {progress_percent}%",
-                (10, height - 30),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.6,
-                (0, 255, 0),
-                2
-            )
-
-            # Display feedback
             y_position = 30
 
             for message in feedback:
-
                 cv2.putText(
                     frame,
                     message[:65],
@@ -196,16 +163,16 @@ try:
 
                 y_position += 30
 
-                if y_position > height - 60:
+                if y_position > height - 100:
                     break
 
         else:
+
             if exercise in ["plank", "wall_sit"]:
-                # Preserve the hold timer during brief pose detection loss
+
                 hold_duration = analyzer.hold_tracker.update(False)
                 hold_status = analyzer.hold_tracker.status
 
-                # Clear old measurement history
                 analyzer.smoother.reset()
                 analyzer.stability_tracker.reset()
 
@@ -216,31 +183,59 @@ try:
                 )
 
                 cv2.putText(
-                    frame, "No pose detected",
-                    (10, 30), cv2.FONT_HERSHEY_SIMPLEX,
-                    0.7, (0, 0, 255), 2
+                    frame,
+                    "No pose detected",
+                    (10, 30),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.7,
+                    (0, 0, 255),
+                    2
                 )
 
                 cv2.putText(
-                    frame, f"Posture: {hold_status}",
-                    (10, 60), cv2.FONT_HERSHEY_SIMPLEX,
-                    0.7, status_color, 2
+                    frame,
+                    f"Posture: {hold_status}",
+                    (10, 60),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.7,
+                    status_color,
+                    2
                 )
 
                 cv2.putText(
-                    frame, f"Hold: {hold_duration:.1f} sec",
-                    (10, 90), cv2.FONT_HERSHEY_SIMPLEX,
-                    0.7, (255, 255, 255), 2
+                    frame,
+                    f"Hold: {hold_duration:.1f} sec",
+                    (10, 90),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.7,
+                    (255, 255, 255),
+                    2
                 )
 
             else:
                 analyzer.reset()
 
                 cv2.putText(
-                    frame, "No pose detected",
-                    (10, 30), cv2.FONT_HERSHEY_SIMPLEX,
-                    0.7, (0, 0, 255), 2
+                    frame,
+                    "No pose detected",
+                    (10, 30),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.7,
+                    (0, 0, 255),
+                    2
                 )
+
+        if exercise == "squat":
+            cv2.putText(
+                frame,
+                f"Squat Reps: {rep_counter.reps}",
+                (10, 65),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.8,
+                (0, 255, 255),
+                2
+            )
+
 
         # Display selected exercise
         cv2.putText(
@@ -269,6 +264,8 @@ try:
 
             # Reset temporal analysis
             analyzer.reset()
+
+            rep_counter.reset()
 
             print("Selected exercise:", exercise)
 
