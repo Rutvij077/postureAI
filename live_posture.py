@@ -34,6 +34,11 @@ pushup_counter = RepetitionCounter(
     bottom_angle=90
 )
 
+bicep_counter = RepetitionCounter(
+    standing_angle=150,
+    bottom_angle=60
+)
+
 try:
 
     if not cap.isOpened():
@@ -88,6 +93,12 @@ try:
                     "elbow_angle_degrees"
                 )
                 pushup_counter.update(elbow_angle)
+
+            if exercise == "bicep_curl":
+                elbow_angle = result["measurements"].get(
+                    "elbow_angle_degrees"
+                )
+                bicep_counter.update(elbow_angle)
 
             if exercise in ["plank", "wall_sit"]:
 
@@ -258,6 +269,17 @@ try:
                 2
             )
 
+        if exercise == "bicep_curl":
+            cv2.putText(
+                frame,
+                f"Bicep Curl Reps: {bicep_counter.reps}",
+                (10, 65),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.8,
+                (0, 255, 255),
+                2
+            )
+
 
         # Display selected exercise
         cv2.putText(
@@ -286,10 +308,9 @@ try:
 
             # Reset temporal analysis
             analyzer.reset()
-
             rep_counter.reset()
             pushup_counter.reset()
-
+            bicep_counter.reset()
             print("Selected exercise:", exercise)
 
 
