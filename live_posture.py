@@ -1,6 +1,7 @@
 import cv2
 import mediapipe as mp
 from repetition_counter import RepetitionCounter
+from form_scoring import calculate_form_score
 
 from exercise_controls import get_next_exercise
 from posture_engine import ExerciseAnalyzer
@@ -81,6 +82,8 @@ try:
             )
 
             feedback = generate_feedback(result)
+
+            form_score = calculate_form_score(result)
 
             if exercise == "squat":
                 knee_angle = result["measurements"].get(
@@ -187,6 +190,26 @@ try:
 
                 if y_position > height - 100:
                     break
+
+            # Display form score
+            score = form_score["score"]
+            score_status = form_score["status"]
+
+            score_text = (
+                f"Form Score: {score}/100 - {score_status}"
+                if score is not None
+                else "Form Score: Collecting data..."
+            )
+
+            cv2.putText(
+                frame,
+                score_text,
+                (10, 140),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.65,
+                (0, 255, 255),
+                2
+            )
 
         else:
 
