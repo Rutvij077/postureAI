@@ -201,13 +201,19 @@ try:
                 else "Form Score: Collecting data..."
             )
 
+            score_color = (
+                (0, 255, 0) if score is not None and score >= 85
+                else (0, 255, 255) if score is not None and score >= 60
+                else (0, 0, 255)
+            )
+
             cv2.putText(
                 frame,
                 score_text,
                 (10, 140),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.65,
-                (0, 255, 255),
+                score_color,
                 2
             )
 
