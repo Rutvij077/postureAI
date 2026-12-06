@@ -62,7 +62,7 @@ def calculate_form_score(result):
     if not scores:
         return {
             "score": None,
-            "status": "INSUFFICIENT DATA"
+            "status": "WAITING FOR MEASUREMENTS"
         }
 
     final_score = round(sum(scores) / len(scores))
