@@ -196,9 +196,9 @@ try:
             score_status = form_score["status"]
 
             score_text = (
-                f"Form Score: {score}/100 - {score_status}"
+                f"Form Score: {int(score)}/100 | {score_status}"
                 if score is not None
-                else "Form Score: Collecting data..."
+                else "Form Score: Waiting for measurements"
             )
 
             score_color = (
