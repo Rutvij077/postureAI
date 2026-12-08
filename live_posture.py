@@ -277,35 +277,24 @@ try:
                 )
 
         if exercise == "squat":
-            cv2.putText(
-                frame,
-                f"Squat Reps: {rep_counter.reps}",
-                (10, 65),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.8,
-                (0, 255, 255),
-                2
-            )
+            counter = rep_counter
+        elif exercise == "push_up":
+            counter = pushup_counter
+        elif exercise == "bicep_curl":
+            counter = bicep_counter
+        else:
+            counter = None
 
-        if exercise == "push_up":
-            cv2.putText(
-                frame,
-                f"Push-up Reps: {pushup_counter.reps}",
-                (10, 65),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.8,
-                (0, 255, 255),
-                2
-            )
+        if counter is not None:
+            phase = counter.phase or "READY"
 
-        if exercise == "bicep_curl":
             cv2.putText(
                 frame,
-                f"Bicep Curl Reps: {bicep_counter.reps}",
+                f"Reps: {counter.reps} | Phase: {phase}",
                 (10, 65),
                 cv2.FONT_HERSHEY_SIMPLEX,
-                0.8,
-                (0, 255, 255),
+                0.7,
+                (255, 255, 0),
                 2
             )
 
