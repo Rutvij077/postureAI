@@ -1,3 +1,4 @@
+
 import cv2
 import mediapipe as mp
 from repetition_counter import RepetitionCounter
@@ -8,7 +9,6 @@ from posture_engine import ExerciseAnalyzer
 from feedback_rules import generate_feedback
 
 
-# Initialize MediaPipe
 mp_pose = mp.solutions.pose
 mp_draw = mp.solutions.drawing_utils
 
@@ -19,13 +19,10 @@ pose = mp_pose.Pose(
     min_tracking_confidence=0.5
 )
 
-# Initialize webcam
 cap = cv2.VideoCapture(0)
 
-# Initial exercise
 exercise = "squat"
 
-# Initialize analysis coordinator
 analyzer = ExerciseAnalyzer(stability_window=30)
 
 rep_counter = RepetitionCounter()
@@ -56,16 +53,13 @@ try:
 
         height, width, _ = frame.shape
 
-        # Convert BGR to RGB
         rgb = cv2.cvtColor(
             frame,
             cv2.COLOR_BGR2RGB
         )
 
-        # Detect pose
         results = pose.process(rgb)
 
-        
         if results.pose_landmarks:
 
             mp_draw.draw_landmarks(
@@ -82,7 +76,6 @@ try:
             )
 
             feedback = generate_feedback(result)
-
             form_score = calculate_form_score(result)
 
             if exercise == "squat":
@@ -91,13 +84,13 @@ try:
                 )
                 rep_counter.update(knee_angle)
 
-            if exercise == "push_up":
+            elif exercise == "push_up":
                 elbow_angle = result["measurements"].get(
                     "elbow_angle_degrees"
                 )
                 pushup_counter.update(elbow_angle)
 
-            if exercise == "bicep_curl":
+            elif exercise == "bicep_curl":
                 elbow_angle = result["measurements"].get(
                     "elbow_angle_degrees"
                 )
@@ -191,7 +184,6 @@ try:
                 if y_position > height - 100:
                     break
 
-            # Display form score
             score = form_score["score"]
             score_status = form_score["status"]
 
@@ -264,7 +256,15 @@ try:
                 )
 
             else:
+
                 analyzer.reset()
+
+                if exercise == "squat":
+                    rep_counter.phase = None
+                elif exercise == "push_up":
+                    pushup_counter.phase = None
+                elif exercise == "bicep_curl":
+                    bicep_counter.phase = None
 
                 cv2.putText(
                     frame,
@@ -286,6 +286,7 @@ try:
             counter = None
 
         if counter is not None:
+
             phase = counter.phase or "READY"
 
             cv2.putText(
@@ -298,8 +299,6 @@ try:
                 2
             )
 
-
-        # Display selected exercise
         cv2.putText(
             frame,
             f"Exercise: {exercise}",
@@ -324,17 +323,15 @@ try:
 
             exercise = get_next_exercise(exercise)
 
-            # Reset temporal analysis
             analyzer.reset()
             rep_counter.reset()
             pushup_counter.reset()
             bicep_counter.reset()
-            print("Selected exercise:", exercise)
 
+            print("Selected exercise:", exercise)
 
 finally:
 
-    # Release resources
     cap.release()
     pose.close()
     cv2.destroyAllWindows()
