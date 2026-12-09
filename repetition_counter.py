@@ -14,9 +14,10 @@ class RepetitionCounter:
         self.reps = 0
         self.frame_count = 0
 
+    
     def update(self, angle):
 
-        if angle is None:
+        if angle is None or not 0 <= angle <= 180:
             self.frame_count = 0
             return self.reps
 
@@ -44,6 +45,7 @@ class RepetitionCounter:
             self.frame_count = 0
 
         return self.reps
+
 
     def reset(self):
         self.phase = None
