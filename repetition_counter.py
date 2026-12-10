@@ -51,3 +51,11 @@ class RepetitionCounter:
         self.phase = None
         self.reps = 0
         self.frame_count = 0
+
+    def set_thresholds(self, standing_angle, bottom_angle):
+        if not 0 <= bottom_angle < standing_angle <= 180:
+            raise ValueError("Invalid repetition angle thresholds")
+
+        self.standing_angle = standing_angle
+        self.bottom_angle = bottom_angle
+        self.reset()
