@@ -291,7 +291,7 @@ try:
 
             cv2.putText(
                 frame,
-                f"Reps: {counter.reps} | Phase: {phase}",
+                f"{exercise.replace('_', ' ').title()} | Reps: {counter.reps} | Phase: {phase}",
                 (10, 65),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.7,
