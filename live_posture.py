@@ -261,10 +261,15 @@ try:
 
                 if exercise == "squat":
                     rep_counter.phase = None
+                    rep_counter.frame_count = 0
+
                 elif exercise == "push_up":
                     pushup_counter.phase = None
+                    pushup_counter.frame_count = 0
+
                 elif exercise == "bicep_curl":
                     bicep_counter.phase = None
+                    bicep_counter.frame_count = 0
 
                 cv2.putText(
                     frame,
@@ -288,10 +293,11 @@ try:
         if counter is not None:
 
             phase = counter.phase or "READY"
+            exercise_name = exercise.replace("_", " ").title()
 
             cv2.putText(
                 frame,
-                f"{exercise.replace('_', ' ').title()} | Reps: {counter.reps} | Phase: {phase}",
+                f"{exercise_name} | Reps: {counter.reps} | Phase: {phase}",
                 (10, 65),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.7,
@@ -299,15 +305,17 @@ try:
                 2
             )
 
-        cv2.putText(
-            frame,
-            f"Exercise: {exercise}",
-            (280, height - 55),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.7,
-            (255, 255, 0),
-            2
-        )
+        if exercise not in ["squat", "push_up", "bicep_curl"]:
+
+            cv2.putText(
+                frame,
+                f"Exercise: {exercise.replace('_', ' ').title()}",
+                (10, 65),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.7,
+                (255, 255, 0),
+                2
+            )
 
         cv2.imshow(
             "PostureAI - Live Analysis",
