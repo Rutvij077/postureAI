@@ -7,6 +7,13 @@ class RepetitionCounter:
         bottom_angle=100,
         confirmation_frames=3
     ):
+
+        if not 0 <= bottom_angle < standing_angle <= 180:
+            raise ValueError("Invalid repetition angle thresholds")
+
+        if confirmation_frames < 1:
+            raise ValueError("confirmation_frames must be at least 1")
+        
         self.standing_angle = standing_angle
         self.bottom_angle = bottom_angle
         self.confirmation_frames = confirmation_frames
