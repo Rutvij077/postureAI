@@ -3,6 +3,7 @@ import cv2
 import mediapipe as mp
 from repetition_counter import RepetitionCounter
 from form_scoring import calculate_form_score
+import time
 
 from exercise_controls import get_next_exercise
 from posture_engine import ExerciseAnalyzer
@@ -37,6 +38,8 @@ bicep_counter = RepetitionCounter(
     bottom_angle=60
 )
 
+previous_frame_time = time.monotonic()
+
 try:
 
     if not cap.isOpened():
@@ -52,6 +55,22 @@ try:
         frame = cv2.flip(frame, 1)
 
         height, width, _ = frame.shape
+
+        current_time = time.monotonic()
+        elapsed = current_time - previous_frame_time
+
+        fps = 1 / elapsed if elapsed > 0 else 0
+        previous_frame_time = current_time
+
+        cv2.putText(
+            frame,
+            f"FPS: {fps:.1f}",
+            (width - 150, 30),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.65,
+            (255, 255, 255),
+            2
+        )
 
         rgb = cv2.cvtColor(
             frame,
