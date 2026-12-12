@@ -293,6 +293,11 @@ try:
         if counter is not None:
 
             phase = counter.phase or "READY"
+            phase_color = (
+                (0, 255, 0) if phase == "UP"
+                else (0, 165, 255) if phase == "DOWN"
+                else (255, 255, 0)
+            )
             exercise_name = exercise.replace("_", " ").title()
 
             cv2.putText(
@@ -301,7 +306,7 @@ try:
                 (10, 65),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.7,
-                (255, 255, 0),
+                phase_color,
                 2
             )
 
