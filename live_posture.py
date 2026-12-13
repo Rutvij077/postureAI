@@ -72,6 +72,16 @@ try:
             2
         )
 
+        cv2.putText(
+            frame,
+            "R: Reset Reps | Q: Quit",
+            (10, height - 20),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.55,
+            (255, 255, 255),
+            1
+        )
+
         rgb = cv2.cvtColor(
             frame,
             cv2.COLOR_BGR2RGB
@@ -230,7 +240,7 @@ try:
 
         else:
 
-            if exercise in ["plank", "wall_sit"]:
+            if exercise in ["plank", "wll_sit"]:
 
                 hold_duration = analyzer.hold_tracker.update(False)
                 hold_status = analyzer.hold_tracker.status
