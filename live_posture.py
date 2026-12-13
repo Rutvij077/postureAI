@@ -351,6 +351,17 @@ try:
         if key == ord("q"):
             break
 
+        elif key == ord("r"):
+
+            if exercise == "squat":
+                rep_counter.reset()
+            elif exercise == "push_up":
+                pushup_counter.reset()
+            elif exercise == "bicep_curl":
+                bicep_counter.reset()
+
+            print("Repetition count reset")
+
         elif key == ord("n"):
 
             exercise = get_next_exercise(exercise)
