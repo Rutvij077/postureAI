@@ -215,6 +215,7 @@ try:
 
             score = form_score["score"]
             score_status = form_score["status"]
+            score_y = min(y_position + 10, height - 110)
 
             score_text = (
                 f"Form Score: {int(score)}% | {score_status}"
@@ -231,7 +232,7 @@ try:
             cv2.putText(
                 frame,
                 score_text,
-                (10, 140),
+                (10, score_y),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.65,
                 score_color,
