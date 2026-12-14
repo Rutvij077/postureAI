@@ -74,10 +74,10 @@ try:
 
         cv2.putText(
             frame,
-            "R: Reset Reps | Q: Quit",
-            (10, height - 20),
+            "N: Next Exercise | R: Reset Reps | Q: Quit",
+            (10, height - 15),
             cv2.FONT_HERSHEY_SIMPLEX,
-            0.55,
+            0.5,
             (255, 255, 255),
             1
         )
