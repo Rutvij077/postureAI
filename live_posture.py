@@ -240,7 +240,7 @@ try:
 
         else:
 
-            if exercise in ["plank", "wll_sit"]:
+            if exercise in ["plank", "wall_sit"]:
 
                 hold_duration = analyzer.hold_tracker.update(False)
                 hold_status = analyzer.hold_tracker.status
