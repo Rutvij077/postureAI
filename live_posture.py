@@ -41,6 +41,7 @@ bicep_counter = RepetitionCounter(
 )
 
 previous_frame_time = time.monotonic()
+smoothed_fps = 0
 
 try:
 
@@ -62,11 +63,15 @@ try:
         elapsed = current_time - previous_frame_time
 
         fps = 1 / elapsed if elapsed > 0 else 0
+        smoothed_fps = (
+            fps if smoothed_fps == 0
+            else 0.9 * smoothed_fps + 0.1 * fps
+        )
         previous_frame_time = current_time
 
         cv2.putText(
             frame,
-            f"FPS: {fps:.1f}",
+            f"FPS: {smoothed_fps:.1f}",
             (width - 150, 30),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.65,
