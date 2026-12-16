@@ -59,6 +59,18 @@ try:
 
         height, width, _ = frame.shape
 
+        resolution_text = f"Resolution: {width}x{height}"
+
+        cv2.putText(
+            frame,
+            resolution_text,
+            (width - 250, 60),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.55,
+            (255, 255, 255),
+            1
+        )
+
         current_time = time.monotonic()
         elapsed = current_time - previous_frame_time
 
