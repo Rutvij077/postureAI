@@ -36,7 +36,22 @@ def extract_landmarks(landmarks, image_width, image_height):
             landmark.y * image_height
         )
 
+    pairs = [
+        ("left_ear", "right_ear", "ear"),
+        ("left_shoulder", "right_shoulder", "shoulder"),
+        ("left_elbow", "right_elbow", "elbow"),
+        ("left_wrist", "right_wrist", "wrist"),
+        ("left_hip", "right_hip", "hip"),
+        ("left_knee", "right_knee", "knee"),
+        ("left_ankle", "right_ankle", "ankle")
+    ]
+
+    for left, right, generic in pairs:
+        if points[left] is None and points[right] is not None:
+            points[left] = points[right]
+
     return points
+
 
 def analyze_exercise_measurements(
     landmarks,
