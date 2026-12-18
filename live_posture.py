@@ -109,6 +109,7 @@ try:
         results = pose.process(rgb)
 
         if results.pose_landmarks:
+            print("Detected landmarks:", len(results.pose_landmarks.landmark))
 
             mp_draw.draw_landmarks(
                 frame,
