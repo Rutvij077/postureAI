@@ -39,22 +39,29 @@ def analyze_posture(request: AnalysisRequest):
             detail=f"Unsupported exercise: {request.exercise}"
         )
 
-    result = analyzer.analyze_frame(
-        request.landmarks,
-        request.exercise,
-        request.image_width,
-        request.image_height
-    )
+    try:
+        result = analyzer.analyze_frame(
+            request.landmarks,
+            request.exercise,
+            request.image_width,
+            request.image_height
+        )
 
-    feedback = generate_feedback(result)
-    form_score = calculate_form_score(result)
+        feedback = generate_feedback(result)
+        form_score = calculate_form_score(result)
 
-    return {
-        "exercise": request.exercise,
-        "status": result["status"],
-        "measurements": result["measurements"],
-        "missing_measurements": result["missing_measurements"],
-        "unsupported_measurements": result["unsupported_measurements"],
-        "feedback": feedback,
-        "form_score": form_score
-    }
+        return {
+            "exercise": request.exercise,
+            "status": result["status"],
+            "measurements": result["measurements"],
+            "missing_measurements": result["missing_measurements"],
+            "unsupported_measurements": result["unsupported_measurements"],
+            "feedback": feedback,
+            "form_score": form_score
+        }
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Analysis failed: {str(e)}"
+        )
