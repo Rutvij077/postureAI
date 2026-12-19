@@ -65,3 +65,14 @@ def analyze_posture(request: AnalysisRequest):
             status_code=500,
             detail=f"Analysis failed: {str(e)}"
         )
+
+    
+@app.get("/exercises")
+def get_exercises():
+
+    from exercise_rules import EXERCISE_CATEGORIES
+
+    return {
+        "categories": EXERCISE_CATEGORIES
+    }
+
