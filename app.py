@@ -9,7 +9,7 @@ import streamlit as st
 
 from streamlit_webrtc import VideoProcessorBase, webrtc_streamer
 from exercise_rules import EXERCISE_CATEGORIES
-
+from database import save_workout, get_workout_history
 
 API_URL = "http://127.0.0.1:8000/analyze"
 
@@ -94,6 +94,7 @@ class PostureProcessor(VideoProcessorBase):
             ).get("score")
 
             if score is not None:
+                st.session_state["latest_form_score"] = float(score)
                 cv2.putText(
                     image,
                     f"Form Score: {score}",
@@ -192,3 +193,52 @@ if ctx.state.playing:
                 feedback_placeholder.write(f"• {message}")
 
         time.sleep(0.5)
+
+        st.divider()
+        st.header("Save Workout Session")
+
+        duration = st.number_input(
+            "Workout Duration (seconds)",
+            min_value=0,
+            value=60,
+            step=10
+        )
+
+        repetitions = st.number_input(
+            "Repetitions completed",
+            min_value=0,
+            value=0,
+            step=1
+        )
+
+        if st.button("Save Workout"):
+            try:
+                save_workout(
+                    exercise=exercise,
+                    duration=duration,
+                    repetitions=repetitions,
+                    form_score=st.session_state.get("latest_form_score")
+                )
+                st.success("Workout saved successfully!")
+
+            except Exception as error:
+                st.error(f"Could not save workout: {error}")
+
+
+        st.divider()
+        st.header("Workout History")
+
+        try:
+            history = get_workout_history()
+
+            if history:
+                st.dataframe(
+                    history,
+                    use_container_width=True,
+                    hide_index=True
+                )
+            else:
+                st.info("No workout sessions recorded yet.")
+
+        except Exception as error:
+            st.error(f"Could not load workout history: {error}")
